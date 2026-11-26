@@ -1,0 +1,23 @@
+{
+    "report_version": 1,
+    "baldaquin_version": "0.10.2",
+    "test_stand_id": 101,
+    "run_id": 110,
+    "start_timestamp": {
+        "utc_datetime": "2026-11-26T09:50:07.074654+00:00",
+        "local_datetime": "2026-11-26T10:50:07.074654+01:00",
+        "seconds": 1795686607.074654
+    },
+    "stop_timestamp": {
+        "utc_datetime": "2026-11-26T10:05:49.973654+00:00",
+        "local_datetime": "2026-11-26T11:05:49.973654+01:00",
+        "seconds": 1795687549.973654
+    },
+    "project_name": "plasduino",
+    "application_name": "TemperatureMonitor",
+    "statistics": {
+        "packets_processed": 3762,
+        "packets_written": 3762,
+        "bytes_written": 97374
+    }
+}
