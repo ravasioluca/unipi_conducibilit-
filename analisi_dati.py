@@ -19,7 +19,6 @@ misurazioni_3_alluminio = pd.DataFrame(columns = [f"{i+1:02d}" for i in range(15
 for hole in os.listdir("wrangled_data/misurazioni_1_alluminio"):
     hole_number = hole.split("_")[-1].split(".")[0]
 
-    print(hole_number)
     hole_df = pd.read_csv(f"wrangled_data/misurazioni_1_alluminio/{hole}")
     incertezza = np.sqrt((hole_df["temperature"].std() / np.sqrt(len(hole_df["temperature"])))**2 + INCERTEZZA_COSTANTE**2)
     if len(hole.split("_")) == 2:
