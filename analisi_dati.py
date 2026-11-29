@@ -46,3 +46,5 @@ for hole in os.listdir("wrangled_data/misurazioni_3_alluminio"):
     hole_df = pd.read_csv(f"wrangled_data/misurazioni_3_alluminio/{hole}")
     incertezza = np.sqrt((hole_df["temperature"].std() / np.sqrt(len(hole_df["temperature"])))**2 + INCERTEZZA_COSTANTE**2)
     misurazioni_3_alluminio[hole_number] = (hole_df["temperature"].mean(), incertezza)
+
+print(misurazioni_1_alluminio_forward)
