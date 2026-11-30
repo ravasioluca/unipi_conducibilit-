@@ -153,6 +153,14 @@ def fit_and_plot(points, title, color):
     print(f"{title}: m = {m:.4f} ± {dm:.4f}, q = {q:.3f} ± {dq:.3f}, "
           f"chi2/dof = {chi2:.1f}/{dof} = {chi2/dof:.2f}")
 
+    m_u = ufloat(m, dm)
+    if title=="Rame":
+        diameter = 2.5
+    else:
+        diameter = 2.52
+    l_u = -1/(m_u/(8 * 1.69 / 2) * (np.pi * (diameter/100/2)**2))
+    print(f"Conducibilità {title}: l = {l_u.nominal_value:.6g} +/- {l_u.std_dev:.6g}")
+
     fig, (ax1, ax2) = plt.subplots(
         2, 1, sharex=True, figsize=(8, 7),
         gridspec_kw={"height_ratios": [3, 1], "hspace": 0.05},
