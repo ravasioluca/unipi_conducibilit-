@@ -9,27 +9,28 @@ from scipy.optimize import curve_fit
 # Settings
 # ---------------------------------------------------------------------------
 INCERTEZZA_COSTANTE = 0.13
-SIGMA_X_CM = 0.005  
+SIGMA_X_CM = 0.005
 DATA_DIR = "wrangled_data"
 
 plt.rcParams.update({
-    "font.size": 16,          # base size (tick labels, legend, text)
-    "axes.labelsize": 20,     # x and y axis labels
-    "axes.titlesize": 24,     # plot title
-    "xtick.labelsize": 16,    # x tick numbers
-    "ytick.labelsize": 16,    # y tick numbers
-    "legend.fontsize": 18,    # legend text
+    "font.size": 16,
+    "axes.labelsize": 20,
+    "axes.titlesize": 24,
+    "xtick.labelsize": 16,
+    "ytick.labelsize": 16,
+    "legend.fontsize": 18,
 })
 
 # ---------------------------------------------------------------------------
-# Loading temperature data
+# Loading temperature data (one micro-mean per hole per measurement)
 # ---------------------------------------------------------------------------
 def hole_names(n_holes):
     return [f"{i + 1:02d}" for i in range(n_holes)]
 
 
 def read_hole(path):
-    """Return (mean temperature, uncertainty) for one hole file."""
+    """Return (micro-mean, uncertainty) for one hole file.
+    The uncertainty is the error on the micro-mean plus the instrumental one."""
     temp = pd.read_csv(path)["temperature"]
     err = np.sqrt((temp.std() / np.sqrt(len(temp))) ** 2 + INCERTEZZA_COSTANTE ** 2)
     return temp.mean(), err
@@ -73,7 +74,7 @@ misurazioni_3_alluminio = load_folder(f"{DATA_DIR}/misurazioni_3_alluminio", 15)
 # ---------------------------------------------------------------------------
 def load_distances(path):
     d = pd.read_csv(path)["Distanza dal lato caldo(cm)"].astype(float)
-    d.index = hole_names(len(d))  # row 1 -> hole "01", row 2 -> "02", ...
+    d.index = hole_names(len(d))
     return d
 
 
@@ -82,13 +83,29 @@ dist_rame = load_distances(f"{DATA_DIR}/Distanza_fori/misure rame.csv")
 
 
 # ---------------------------------------------------------------------------
-# Merge all datasets of one metal into a single table of points
+# One point per hole: mean of the micro-means, with combined error
 # ---------------------------------------------------------------------------
-def collect_points(df, dist):
-    """Align mean/err with hole distances; drop holes with missing data."""
-    return pd.DataFrame(
-        {"x": dist, "y": df.loc["mean"], "err": df.loc["err"]}
-    ).dropna()
+def collect_points(dfs, dist):
+    """
+    dfs: list of DataFrames (rows 'mean' and 'err', columns = holes), one per measurement.
+
+    For each hole:
+      y        = mean of the micro-means
+      err_prop = sqrt(sum(err_i^2)) / N   (error of each micro-mean, instrumental included)
+      err_scat = std(micro-means, ddof=1) / sqrt(N)   (scatter between measurements)
+      err      = sqrt(err_prop^2 + err_scat^2)
+    """
+    means = pd.concat([df.loc["mean"] for df in dfs], axis=1, keys=range(len(dfs)))
+    errs = pd.concat([df.loc["err"] for df in dfs], axis=1, keys=range(len(dfs)))
+
+    n = means.count(axis=1)
+    y = means.mean(axis=1)
+
+    err_prop = np.sqrt((errs ** 2).sum(axis=1)) / n
+    err_scat = (means.std(axis=1, ddof=1) / np.sqrt(n)).fillna(0.0)  # N=1 -> no scatter term
+    err = np.sqrt(err_prop ** 2 + err_scat ** 2)
+
+    return pd.DataFrame({"x": dist, "y": y, "err": err, "n": n}).dropna()
 
 
 aluminium_sets = [
@@ -102,12 +119,8 @@ copper_sets = [
     misurazioni_1_rame_backwards,
 ]
 
-all_points_alluminio = pd.concat(
-    [collect_points(df, dist_alluminio) for df in aluminium_sets], ignore_index=True
-)
-all_points_rame = pd.concat(
-    [collect_points(df, dist_rame) for df in copper_sets], ignore_index=True
-)
+all_points_alluminio = collect_points(aluminium_sets, dist_alluminio)
+all_points_rame = collect_points(copper_sets, dist_rame)
 
 
 # ---------------------------------------------------------------------------
@@ -122,12 +135,10 @@ def fit_and_plot(points, title, color):
     y   = points["y"].to_numpy()
     err = points["err"].to_numpy()
 
-    # weighted linear fit
     popt, pcov = curve_fit(linear, x, y, sigma=err, absolute_sigma=True)
     m, q = popt
     dm, dq = np.sqrt(np.diag(pcov))
 
-    # residuals and chi-squared
     residuals = y - linear(x, *popt)
     chi2 = np.sum((residuals / err) ** 2)
     dof = len(x) - 2
@@ -139,21 +150,18 @@ def fit_and_plot(points, title, color):
         gridspec_kw={"height_ratios": [3, 1], "hspace": 0.05},
     )
 
-    # top: data + fit
     ax1.errorbar(x, y, yerr=err, fmt=".", color=color, capsize=3, label="Dati")
     xx = np.linspace(x.min(), x.max(), 200)
-    ax1.plot(xx, linear(xx, *popt), "k-",
-             label="Fit")
+    ax1.plot(xx, linear(xx, *popt), "k-", label="Fit")
     ax1.set_ylabel("Temperatura")
     ax1.set_title(title)
     ax1.legend()
 
-    # bottom: residuals
     ax2.errorbar(x, residuals, yerr=err, fmt="o", color=color, capsize=3)
     ax2.axhline(0, color="k", lw=1)
     ax2.set_xlabel("Distanza dall'estremo caldo (cm)")
     ax2.set_ylabel("Residui")
-
+    plt.savefig(title + ".pdf", bbox_inches="tight")
     plt.show()
     return popt, pcov
 
