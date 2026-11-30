@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
+from uncertainties import ufloat
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -90,18 +91,25 @@ def collect_points(dfs, dist):
     dfs: list of DataFrames (rows 'mean' and 'err', columns = holes), one per measurement.
 
     For each hole:
-      y        = mean of the micro-means
-      err_prop = sqrt(sum(err_i^2)) / N   (error of each micro-mean, instrumental included)
-      err_scat = std(micro-means, ddof=1) / sqrt(N)   (scatter between measurements)
-      err      = sqrt(err_prop^2 + err_scat^2)
+      w        = 1 / err_i^2
+      y        = sum(w_i * mean_i) / sum(w_i)          (weighted mean)
+      err_prop = sqrt(1 / sum(w_i))                    (error of the weighted mean)
+      err_scat = std(micro-means, ddof=1) / sqrt(N)    (scatter between measurements)
+      err      = sqrt(err_prop^2 + err_scat^2 + INCERTEZZA_COSTANTE^2)
     """
     means = pd.concat([df.loc["mean"] for df in dfs], axis=1, keys=range(len(dfs)))
     errs = pd.concat([df.loc["err"] for df in dfs], axis=1, keys=range(len(dfs)))
 
-    n = means.count(axis=1)
-    y = means.mean(axis=1)
+    valid = means.notna() & errs.notna() & (errs > 0)
+    means = means.where(valid)
+    errs = errs.where(valid)
 
-    err_prop = np.sqrt((errs ** 2).sum(axis=1)) / n
+    n = means.count(axis=1)
+    weights = 1.0 / (errs ** 2)
+    sum_weights = weights.sum(axis=1, min_count=1)
+
+    y = (means * weights).sum(axis=1, min_count=1) / sum_weights
+    err_prop = np.sqrt(1.0 / sum_weights)
     err_scat = (means.std(axis=1, ddof=1) / np.sqrt(n)).fillna(0.0)  # N=1 -> no scatter term
     err = np.sqrt(err_prop ** 2 + err_scat ** 2 + INCERTEZZA_COSTANTE ** 2)
 
@@ -131,7 +139,7 @@ def linear(x, m, q):
 
 
 def fit_and_plot(points, title, color):
-    x   = points["x"].to_numpy()
+    x   = points["x"].to_numpy()/100
     y   = points["y"].to_numpy()
     err = points["err"].to_numpy()
 
@@ -169,5 +177,5 @@ def fit_and_plot(points, title, color):
 # ---------------------------------------------------------------------------
 # Plots
 # ---------------------------------------------------------------------------
-fit_and_plot(all_points_alluminio, "Alluminio", "tab:blue")
-fit_and_plot(all_points_rame, "Rame", "tab:orange")
+popt_al, pcov_al = fit_and_plot(all_points_alluminio, "Alluminio", "tab:blue")
+popt_co, pcov_co = fit_and_plot(all_points_rame, "Rame", "tab:orange")
