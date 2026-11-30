@@ -32,7 +32,7 @@ def read_hole(path):
     """Return (micro-mean, uncertainty) for one hole file.
     The uncertainty is the error on the micro-mean plus the instrumental one."""
     temp = pd.read_csv(path)["temperature"]
-    err = np.sqrt((temp.std() / np.sqrt(len(temp))) ** 2 + INCERTEZZA_COSTANTE ** 2)
+    err = np.sqrt((temp.std() / np.sqrt(len(temp))) ** 2)
     return temp.mean(), err
 
 
@@ -103,7 +103,7 @@ def collect_points(dfs, dist):
 
     err_prop = np.sqrt((errs ** 2).sum(axis=1)) / n
     err_scat = (means.std(axis=1, ddof=1) / np.sqrt(n)).fillna(0.0)  # N=1 -> no scatter term
-    err = np.sqrt(err_prop ** 2 + err_scat ** 2)
+    err = np.sqrt(err_prop ** 2 + err_scat ** 2 + INCERTEZZA_COSTANTE ** 2)
 
     return pd.DataFrame({"x": dist, "y": y, "err": err, "n": n}).dropna()
 
