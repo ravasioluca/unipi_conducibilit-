@@ -9,7 +9,7 @@ from uncertainties import ufloat
 # ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
-INCERTEZZA_COSTANTE = 0.13
+INCERTEZZA_COSTANTE = 0.13 / np.sqrt(3)
 SIGMA_X_CM = 0.005
 DATA_DIR = "wrangled_data"
 
@@ -158,8 +158,8 @@ def fit_and_plot(points, title, color):
         diameter = 2.5
     else:
         diameter = 2.52
-    l_u = -1/(m_u/(8 * 1.69 / 2) * (np.pi * (diameter/100/2)**2))
-    print(f"Conducibilità {title}: l = {l_u.nominal_value:.6g} +/- {l_u.std_dev:.6g}")
+    l_u = -1/(m_u/(8.3 * 1.69 / 2) * (np.pi * (diameter/100/2)**2))
+    print(f"Conducibilità {title}: l = {l_u.nominal_value:.6g} +/- {(l_u.std_dev*np.sqrt(chi2/dof)):.6g}")
 
     fig, (ax1, ax2) = plt.subplots(
         2, 1, sharex=True, figsize=(8, 7),
