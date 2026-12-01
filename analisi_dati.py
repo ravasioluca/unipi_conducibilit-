@@ -36,9 +36,7 @@ def hole_names(n_holes):
 def read_hole(path):
     """Return (micro-mean, std) for one hole file."""
     temp = pd.read_csv(path)["temperature"]
-    # Se preferisci l'errore sulla media della singola sotto-serie usa:
     std = temp.std(ddof=1) / np.sqrt(len(temp))
-    # std = temp.std(ddof=1)
     return temp.mean(), std
 
 
@@ -98,20 +96,12 @@ dist_rame = load_distances(f"{DATA_DIR}/Distanza_fori/misure rame.csv")
 # One point per hole: mean of the micro-means, with combined error
 # ---------------------------------------------------------------------------
 def collect_points(series_list, dist, sigma_r=INCERTEZZA_COSTANTE):
-    """
-    Aggrega le diverse campagne di misura per ciascun foro:
-      mu_f        = mean(mu_j)
-      sigma_f_raw = std(mu_j, ddof=1) / sqrt(N)
-      sigma_f     = max(sigma_f_raw, min_subseries_std)
-      sigma       = sqrt(sigma_f^2 + sigma_r^2)
-    """
     means_list = [s[0] for s in series_list]
     stds_list = [s[1] for s in series_list]
 
     means = pd.concat(means_list, axis=1, keys=range(len(means_list)))
     sub_stds = pd.concat(stds_list, axis=1, keys=range(len(stds_list)))
 
-    # Deviazione standard più piccola (non nulla) tra tutte le sotto-serie
     valid_stds = sub_stds[sub_stds > 0]
     max_subseries_std = valid_stds.max().max()
     if pd.isna(max_subseries_std):
@@ -121,12 +111,7 @@ def collect_points(series_list, dist, sigma_r=INCERTEZZA_COSTANTE):
     y = means.mean(axis=1)
     sigma_f_raw = (means.std(axis=1, ddof=1) / np.sqrt(n)).fillna(0.0)
 
-    # Impone la deviazione standard più piccola delle sotto-serie come soglia minima
     sigma_f = np.maximum(sigma_f_raw, max_subseries_std)
-
-    print(f"Sigma f: {sigma_f}")
-    print(f"Sigma f raw: {sigma_f_raw}")
-
     err = np.sqrt(sigma_f ** 2 + sigma_r ** 2)
 
     return pd.DataFrame({"x": dist, "y": y, "err": err, "n": n}).dropna()
@@ -148,6 +133,32 @@ all_points_rame = collect_points(copper_sets, dist_rame)
 
 
 # ---------------------------------------------------------------------------
+# Thermal conductivity & analytical error propagation
+# ---------------------------------------------------------------------------
+def calc_conductivity(V, sigma_V, I, sigma_I, D, sigma_D, m, sigma_m):
+    """
+    Calcola la conducibilità termica k e la sua incertezza sigma_k
+    tramite propagazione analitica degli errori.
+    Unità SI: V [V], I [A], D [m], m [°C/m].
+    """
+    abs_m = np.abs(m)
+    k = (2 * V * I) / (abs_m * np.pi * D**2)
+
+    dk_dV = (2 * I) / (abs_m * np.pi * D**2)
+    dk_dI = (2 * V) / (abs_m * np.pi * D**2)
+    dk_dD = (4 * V * I) / (abs_m * np.pi * D**3)
+    dk_dm = (2 * V * I) / (m**2 * np.pi * D**2)
+
+    sigma_k = np.sqrt(
+        (dk_dV * sigma_V) ** 2
+        + (dk_dI * sigma_I) ** 2
+        + (dk_dD * sigma_D) ** 2
+        + (dk_dm * sigma_m) ** 2
+    )
+    return k, sigma_k
+
+
+# ---------------------------------------------------------------------------
 # Linear fit + residuals
 # ---------------------------------------------------------------------------
 def linear(x, m, q):
@@ -163,21 +174,40 @@ def fit_and_plot(points, title, color):
     m, q = popt
     dm, dq = np.sqrt(np.diag(pcov))
 
+    # Propagazione dell'incertezza sulla posizione x nella y (in quadratura)
+    err_tot = np.sqrt(err**2 + (m * (SIGMA_X_CM / 100)) ** 2)
+    popt, pcov = curve_fit(linear, x, y, sigma=err_tot, absolute_sigma=True)
+    m, q = popt
+    dm, dq = np.sqrt(np.diag(pcov))
+
     residuals = y - linear(x, *popt)
-    chi2 = np.sum((residuals / err) ** 2)
+    chi2 = np.sum((residuals / err_tot) ** 2)
     dof = len(x) - 2
     print(
         f"{title}: m = {m:.4f} ± {dm:.4f}, q = {q:.3f} ± {dq:.3f}, "
         f"chi2/dof = {chi2:.1f}/{dof} = {chi2/dof:.2f}"
     )
 
-    m_u = ufloat(m, dm)
+    # Parametri sperimentali in unità SI
     if title == "Sbarra 20 fori":
-        diameter = 2.5
+        D, sigma_D = 2.5 / 100, 0.02 / 100
     else:
-        diameter = 2.52
-    l_u = -1 / (m_u / (8 * 1.69 / 2) * (np.pi * (diameter / 100 / 2) ** 2))
-    print(f"Conducibilità {title}: l = {l_u.nominal_value:.6g} +/- {l_u.std_dev:.6g}")
+        D, sigma_D = 2.52 / 100, 0.02 / 100
+
+    V, sigma_V = 10.0, 0.1
+    I, sigma_I = 1.7, 0.01
+
+    # 1) Calcolo con formula analitica esplicita
+    k, sigma_k = calc_conductivity(V, sigma_V, I, sigma_I, D, sigma_D, m, dm)
+    print(f"Conducibilità (analitica) {title}: k = {k:.2f} +/- {sigma_k:.2f} W/(m·K)")
+
+    # 2) Verifica con uncertainties (ufloat)
+    m_u = ufloat(m, dm)
+    diameter = ufloat(D * 100, sigma_D * 100)
+    voltage = ufloat(V, sigma_V)
+    current = ufloat(I, sigma_I)
+    l_u = -1 / (m_u / (voltage * current / 2) * (np.pi * (diameter / 100 / 2) ** 2))
+    print(f"Conducibilità (ufloat)    {title}: k = {l_u.nominal_value:.2f} +/- {l_u.std_dev:.2f} W/(m·K)\n")
 
     fig, (ax1, ax2) = plt.subplots(
         2,
@@ -194,7 +224,7 @@ def fit_and_plot(points, title, color):
     ax1.set_title(title)
     ax1.legend()
 
-    ax2.errorbar(x, residuals, yerr=err, fmt="o", color=color, capsize=3)
+    ax2.errorbar(x, residuals, yerr=err_tot, fmt="o", color=color, capsize=3)
     ax2.axhline(0, color="k", lw=1)
     ax2.set_xlabel("Distanza dall'estremo caldo (m)")
     ax2.set_ylabel("Residui (°C)")
