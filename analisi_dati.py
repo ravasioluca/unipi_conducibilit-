@@ -10,7 +10,7 @@ from uncertainties import ufloat
 # Settings
 # ---------------------------------------------------------------------------
 INCERTEZZA_COSTANTE = 0.13 / np.sqrt(3)
-SIGMA_X_CM = 0.005
+SIGMA_X_CM = 0.1
 DATA_DIR = "wrangled_data"
 
 plt.rcParams.update({
@@ -102,10 +102,9 @@ def collect_points(series_list, dist, sigma_r=INCERTEZZA_COSTANTE):
     means = pd.concat(means_list, axis=1, keys=range(len(means_list)))
     sub_stds = pd.concat(stds_list, axis=1, keys=range(len(stds_list)))
 
-    valid_stds = sub_stds[sub_stds > 0]
-    max_subseries_std = valid_stds.max().max()
-    if pd.isna(max_subseries_std):
-        max_subseries_std = 0.0
+    # Massimo per foro dell'incertezza sulla media delle singole serie
+    valid_stds = sub_stds.where(sub_stds > 0)
+    max_subseries_std = valid_stds.max(axis=1).fillna(0.0)
 
     n = means.count(axis=1)
     y = means.mean(axis=1)
