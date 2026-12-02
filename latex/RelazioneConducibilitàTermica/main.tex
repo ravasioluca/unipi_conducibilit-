@@ -1,0 +1,390 @@
+\documentclass[a4paper]{article}
+\input{template}
+
+\title{Misura della conducibilità termica}
+\author{Jacopo Santin, Luca Ravasio}
+\date{Novembre 2026}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+
+\newpage
+
+\section{Esperienza Conducibilità termica}
+\label{sec:part1}
+
+\subsection{Scopo dell'Esperienza}
+Lo scopo dell'esperienza è ricavare la conducibilità termica di due materiali diversi. Per fare questo abbiamo a disposizione due barre cilindriche - una per ogni materiale - scaldate da un estremo da una sorgente di calore e raffreddate dall'altro da un serbatoio termico e dotate di fori per la misurazione di temperatura.
+
+\subsection{Cenni Teorici}
+La trasmissione del calore in condizioni stazionarie è regolata dalla legge di Fourier:
+
+\begin{equation}
+    \vec{q}= - k\nabla T
+\end{equation}
+
+dove $\vec{q}$ è il flusso di calore, $k$ è la conducibilità termica del materiale e $T$ è la sua temperatura. Nel caso della sbarra che stiamo studiando avremo, per simmetria (considerando trascurabile il flusso di calore verso l'aria), una trasmissione di calore completamente diretta lungo l'asse dell'asta. La legge di Fourier si riduce quindi alla sua versione monodimensionale:
+
+\begin{equation}
+\label{eq:fourier}
+    q(x)= - k\frac{dT}{dx}
+\end{equation}
+
+Supponendo che sia trascurabile lo scambio di calore con l'ambiente circostante, se non agli estremi dell'asta, $q(x)=q$ è uniforme su tutta l'asta. Inoltre poiché in condizione stazionarie tutto il calore prodotto dalla resistenza deve essere assorbito all'altro estremo dell'asta avremo:
+
+\begin{equation}
+\label{eq:q}
+    q = \frac{4Q}{\pi D^2}
+\end{equation}
+
+dove $Q$ è la potenza dissipata dalla resistenza e $D$ è il diametro dell'asta. Possiamo quindi sostituire la (\ref{eq:q}) nella (\ref{eq:fourier}) per ottenere un' ODE a variabili separabili. Basta integrare per trovare che:
+
+\begin{equation}
+\label{eq:solved_ode}
+    T=-\frac{q}{k}x+T_0
+\end{equation}
+
+dove abbiamo preso $x$ come distanza dall'estremo caldo e quindi $T_0$ come la temperatura dell'estremo caldo. Dalla scheda di laboratorio sappiamo che il calore prodotto nell'estremo dell'asta per effetto Joule è:
+\[Q=\frac{1}{2}VI\] dove $V$ ed $I$ sono rispettivamente il voltaggio e la corrente erogati dall'alimentatore. Il fattore $\frac{1}{2}$ è dovuto alla presenza di due resistenze (una per ogni sbarra) collegate in serie. Sostituendo nell' eq. (\ref{eq:solved_ode}), si trova che:
+
+\begin{equation}
+    T=-\frac{4Q}{k \pi D^2}x+T_0
+\end{equation}
+
+Dunque, se da un fit si ricava la quantità $m = \frac{4Q}{k \pi D^2}$ si può ricavare la conducibilità come: 
+
+\begin{equation}
+\label{eq:final}
+    k = -\frac{4Q}{m \pi D^2} = -\frac{2VI}{m \pi D^2}
+\end{equation}
+
+\subsection{Materiali e Strumenti di Misura}
+\label{sec:mat_sez_1}
+
+Per questa esperienza abbiamo a disposizione i seguenti materiali:
+
+\begin{itemize}
+    \item due sbarre metalliche cilindriche (una per ciascun materiale) dotate di fori, con un tubo passante per un'estremità e una resistenza inserita nell'estremità opposta. La prima ha 15 fori ed è di diametro $2.520\pm 0.002 \rm cm$, la seconda ha 20 fori ed è di diametro $2.500\pm 0.002\rm cm$.
+    \item un erogatore di acqua
+    \item un alimentatore da banco impostato per erogare $10.0\pm0.1\rm V$
+    \item olio termico per facilitare la trasmissione della temperatura tra i fori e il termistore
+    \item un plasduino connesso a due termistori
+    \item un computer con il software ``temp monitor'' del pacchetto python \href{https://pypi.org/project/baldaquin/}{baldaquin}
+    \item un supporto di materiale isolante
+    \item un flessometro (risoluzione $\SI{1}{mm}$)
+    \item un calibro cinquantesimale (risoluzione $\SI{0.02}{mm}$)
+\end{itemize}
+
+Per assemblare l'apparato sperimentale bisogna seguire la seguente procedura:
+
+\begin{itemize}
+    \item Si connetta ciascuna resistenza inserita in un'estremità delle sbarre metalliche all'alimentatore da banco
+    \item Si connetta ciascun tubo passante per l'estremità opposta delle sbarre metalliche all'erogatore d'acqua
+    \item Si appoggino entrambe le sbarre metalliche sul supporto isolante, assicurandosi che non si tocchino fra loro
+    \item Si riempiano tutti i buchi con l'olio termico, pulendo eventualmente con un panno l'eccesso
+    \item Si accenda il computer e si connetta il plasduino al computer tramite porta USB e si installi il software baldaquin \footnote{Il software baldaquin può essere installato con python3 -m pip install baldaquin}
+    \item Si apra l'erogatore d'acqua in modo che questa scorra attraverso le due sbarre
+    \item Si accenda l'alimentatore e si imposti il voltaggio e l'amperaggio desiderati
+\end{itemize}
+
+Questa procedura è stata svolta dai tecnici di laboratorio per noi.
+
+\subsection{Misure Dirette}
+Per effettuare le misure dirette abbiamo usato il software baldaquin seguendo questa procedura:
+
+\begin{itemize}
+    \item Inserire il termistore nel primo foro
+    \item Avviare la registrazione tramite il software baldaquin
+    \item Aspettare che il valore registrato si stabilizzi su un valore asintotico
+    \item Eliminare la prima parte delle misure e tenere solo la parte asintotica
+    \item Passare al foro successivo
+\end{itemize}
+
+Ovviamente, visto che plasduino è in grado di gestire due termistori in contemporanea, si può applicare questa procedura in parallelo partendo da entrambi gli estremi. Noi abbiamo effettuato un totale di 4 misure per ogni foro della sbarra da 15 fori e 2 misure per ogni foro della sbarra da 20 fori. I csv originali delle misure prodotti da plasduino sono disponibili sulla \href{https://github.com/ravasioluca/unipi_conducibilit-/tree/main/raw_data}{pagina github di questo esperimento}. Questi csv sono stati poi ripuliti dallo script \href{https://github.com/ravasioluca/unipi_conducibilit-/blob/main/wrangle_data.py}{wrangle\_data.py} (che ha rimosso la parte iniziale non asintotica). Le medie dei valori registrati in funzione della distanza del foro dall'estremità calda e le incertezze ad esse associate (calcolate come in sezione \ref{sec:analisi_dati}) sono riassunte in (tabella \ref{tab:15f}) per l'asta con 15 fori e in (tabella \ref{tab:20f}) per l'asta con 20 fori. Inoltre abbiamo anche misurato la distanza di ciascun foro dall'estremo caldo con il flessometro. I dati per la sbarra da 15 fori sono rappresentati in (tabella \ref{tab:distanze-15-fori}), mentre i dati per la sbarra da 20 fori sono rappresentati in (tabella \ref{tab:distanze-20-fori}). Abbiamo misurato in entrambi i casi il diametro della sbarra ed è risultato per la sbarra con 15 fori $\SI{2.520(2)}{cm}$ e $\SI{2.500(2)}{cm}$ per la sbarra con 20 fori.
+Abbiamo inoltre misurato la corrente e il voltaggio erogati dall'alimentatore (leggendone il valore direttamente dal display dello stesso) trovando un valore di $\SI{1.70(1)}{A}$ e $\SI{10.0(1)}{V}$
+
+\begin{table}
+  \centering
+  \caption{Medie dati sperimentali — Sbarra 15 fori}
+  \label{tab:dati_alluminio}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc}
+    \toprule
+    $d\,[\si{\centi\metre}]$ & 7.1 & 9.5 & 12.0 & 14.5 & 17.0 \\
+    $T\,[\si{\celsius}]$ & $43.75 \pm 0.20$ & $41.79 \pm 0.43$ & $40.32 \pm 0.17$ & $38.52 \pm 0.21$ & $37.04 \pm 0.22$ \\
+    \midrule
+    $d\,[\si{\centi\metre}]$ & 19.5 & 22.0 & 24.5 & 27.1 & 29.5 \\
+    $T\,[\si{\celsius}]$ & $35.33 \pm 0.14$ & $34.04 \pm 0.26$ & $32.42 \pm 0.21$ & $30.83 \pm 0.25$ & $29.29 \pm 0.21$ \\
+    \midrule
+    $d\,[\si{\centi\metre}]$ & 32.0 & 34.5 & 37.0 & 39.5 & 42.0 \\
+    $T\,[\si{\celsius}]$ & $27.78 \pm 0.18$ & $26.27 \pm 0.17$ & $24.94 \pm 0.22$ & $23.35 \pm 0.14$ & $22.06 \pm 0.14$ \\
+    \bottomrule
+  \end{tabular*}
+  \label{tab:15f}
+\end{table}
+
+
+\begin{table}
+  \centering
+  \caption{Medie dati sperimentali — Sbarra 20 fori}
+  \label{tab:dati_rame}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc}
+    \toprule
+    $d\,[\si{\centi\metre}]$ & 6.6 & 8.7 & 10.8 & 13.0 & 15.1 \\
+    $T\,[\si{\celsius}]$ & $36.45 \pm 0.14$ & $35.63 \pm 0.24$ & $34.86 \pm 0.20$ & $33.99 \pm 0.21$ & $33.07 \pm 0.16$ \\
+    \midrule
+    $d\,[\si{\centi\metre}]$ & 17.3 & 19.4 & 21.6 & 23.7 & 25.8 \\
+    $T\,[\si{\celsius}]$ & $32.05 \pm 0.13$ & $31.25 \pm 0.16$ & $30.77 \pm 0.15$ & $29.93 \pm 0.13$ & $29.07 \pm 0.13$ \\
+    \midrule
+    $d\,[\si{\centi\metre}]$ & 28.0 & 30.2 & 32.3 & 34.5 & 36.7 \\
+    $T\,[\si{\celsius}]$ & $28.45 \pm 0.13$ & $27.77 \pm 0.17$ & $26.99 \pm 0.13$ & $25.90 \pm 0.19$ & $25.86 \pm 0.69$ \\
+    \midrule
+    $d\,[\si{\centi\metre}]$ & 38.8 & 40.9 & 43.0 & 45.2 & 47.4 \\
+    $T\,[\si{\celsius}]$ & $24.56 \pm 0.34$ & $23.91 \pm 0.53$ & $22.79 \pm 0.23$ & $22.19 \pm 0.29$ & $21.75 \pm 0.45$ \\
+    \bottomrule
+  \end{tabular*}
+  \label{tab:20f}
+\end{table}
+
+\begin{table}
+    \centering
+    \caption{Distanze sbarra 15 fori, incertezza $\pm \SI{0.5}{mm}$}
+    \label{tab:distanze-15-fori}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c*{8}{c}@{}}
+        \toprule
+        N° foro & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+        \midrule
+        Distanza [cm]
+        & 7.1 & 12.0 & 17.0 & 22.0 & 27.1
+        & 9.5 & 14.5 & 19.5 \\
+        \midrule
+        N° foro & 9 & 10 & 11 & 12 & 13 & 14 & 15 & \\
+        \midrule
+        Distanza [cm]
+        & 24.5 & 29.5 & 32.0 & 34.5 & 37.0
+        & 39.5 & 42.0 & \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+\begin{table}
+    \centering
+    \caption{Distanze sbarra 20 fori, incertezza $\pm \SI{0.5}{mm}$}
+    \label{tab:distanze-20-fori}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c*{10}{c}@{}}
+        \toprule
+        N° foro & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+        \midrule
+        Distanza [cm]
+        & 6.6 & 8.7 & 10.8 & 13.0 & 15.1
+        & 17.3 & 19.4 & 21.6 & 23.7 & 25.8 \\
+        \midrule
+        N° foro & 11 & 12 & 13 & 14 & 15 & 16 & 17 & 18 & 19 & 20 \\
+        \midrule
+        Distanza [cm]
+        & 28.0 & 30.2 & 32.3 & 34.5 & 36.7
+        & 38.8 & 40.9 & 43.0 & 45.2 & 47.4 \\
+        \bottomrule
+    \end{tabular*}
+\end{table}
+
+\subsection{Analisi Dati}
+\label{sec:analisi_dati}
+
+Prima di tutto calcoliamo la media di ciascuna serie di misure in uno stesso foro:
+
+$$
+\mu = \frac{\sum x_i}{n}
+$$
+
+Siccome abbiamo 2 o 4 serie di misure per ogni foro facciamo la media e calcoliamo l'incertezza sulla media.
+$$
+\mu_\text{f} = \frac{\sum \mu_i}{n} \qquad \sigma_\text{f} = \sqrt{
+\frac{\sum (\mu_i - \bar \mu)^2}{n (n-1)}
+}
+$$
+
+Siccome avere solo 2 o 4 misure ci sottopone al rischio di fluttuazioni statistiche, se l'incertezza $\sigma_\text{f}$ è inferiore alla più grande incertezza sulla media $\mu_i$ prendiamo come $\sigma_\text{f}$ la più grande incertezza sulla media $\mu_i$. In questo modo $\sigma_\text{f}$ tiene  conto degli errori casuali ma non degli errori sistematici. L'errore sistematico maggiore che abbiamo fatto è dovuto principalmente alla risoluzione del nostro strumento di misura (il termistore connesso all'Arduino). Rimandiamo all'appendice \ref{sec:ard_ris} per come abbiamo ottenuto quest'incertezza, ma il valore che assumiamo è $\sigma_r = \SI{0.13}{\celsius}/ \sqrt{3}$. Abbiamo dunque sommato in quadratura errore statistico e sistematico.
+
+$$
+\sigma_\text{tot} = \sqrt{\sigma_\text{f}^2 + \sigma_r^2}
+$$
+
+Abbiamo fatto dunque un fit lineare con \verb|scipy.optimize| usando il seguente modello:
+
+$$
+T = m \cdot x + q
+$$
+
+I grafici del fit e dei residui per la sbarra con 15 fori sono rappresentati in (figura \ref{fig:fit_15}), mentre per la sbarra da 20 fori in (figura \ref{fig:fit_20}). Dopo aver trovato questi valori abbiamo anche provato ad effettuare il test del chi quadro ridotto per verificare che la curva fittasse effettivamente bene i nostri valori. Abbiamo dunque ottenuto i seguenti risultati:
+
+\begin{enumerate}
+    \item Sbarra a 15 fori: $m = -61.2 \pm 0.4\,\si{\celsius\per\meter}$, $q = 47.5 \pm 0.1\,\si{\celsius}$, $\tilde{\chi}^2 = 25.9 / 13 = 1.99$
+    \item Sbarra a 20 fori: $m = -36.6 \pm 0.3\,\si{\celsius\per\meter}$, $q = 38.65 \pm 0.08\,\si{\celsius}$, $\tilde{\chi}^2 = 34.3 / 18 = 1.91$
+\end{enumerate}
+
+% I valori di  $\tilde{\chi}^2$ ottenuti, di poco superiori all'unità, confermano che i nostri dati sono in accordo con il modello teorico. 
+%Il fatto che sono di poco superiori all'unità si può spiegare con il fatto che il nostro modello teorico non tiene conto della dissipazione dal calore verso l'aria o con variazioni della temperatura dell'acqua proveniente dagli erogatori.
+% \TODO{io ho messo la spiegazione della non compatibilità nelle conclusioni, mi sembra più sensato che stiam lì}
+Abbiamo dunque utilizzato la formula \ref{eq:final} per ricavare la conducibilità:
+
+$$
+k = - \frac{2VI}{m \pi D^2}
+$$
+
+Su questa formula abbiamo propagato l'errore dovuto alle misure di voltaggio, corrente, diametro e del parametro $m$ per ottenere l'incertezza sulla conducibilità:
+
+$$
+\sigma_k = k \sqrt{
+  \left(\frac{\sigma_V}{V}\right)^2 +
+  \left(\frac{\sigma_I}{I}\right)^2 +
+  \left(\frac{2\sigma_D}{D}\right)^2 +
+  \left(\frac{\sigma_m}{m}\right)^2
+}
+$$
+
+Questa relazione fornisce i valori di $\SI{278(6)}{\watt\per\meter\per\celsius}$ per la sbarra con 15 fori, e $\SI{473(10)}{\watt\per\meter\per\celsius}$ per la sbarra con 20 fori. Queste misure non sono compatibili con nessuno dei valori tabulati tuttavia la prima è più vicina al valore dell'alluminio (che vale $\SI{237}{\watt\per\meter\per\celsius}$, distante $7\sigma$) mentre la seconda è più vicina al valore del rame (che vale $\SI{401}{\watt\per\meter\per\celsius}$, distante $7\sigma$ ).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Sbarra 15 fori.pdf}
+    \caption{Grafico del fit e dei residui per la sbarra con 15 fori}
+    \label{fig:fit_15}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Sbarra 20 fori.pdf}
+    \caption{Grafico del fit e dei residui per la sbarra con 20 fori}
+    \label{fig:fit_20}
+\end{figure}
+
+\subsection{Conclusioni}
+Il modello teorico non funziona, infatti se anche
+%(con una compatibilità dei dati con un modello lineare della temperatura giustificata dai valori di $\tilde \chi^2$ di poco superiore all'unità).
+la maggior parte dei dati è compatibile con il fit, i punti sperimentali che si scostano di più si scostano di $3.8\sigma$ nel caso della sbarra con 15 fori e di $2.7\sigma$ nel caso della sbarra con 20 fori. Questo è probabilmente dovuto ad una sottostima degli errori.
+Inoltre abbiamo ottenuto valori incompatibili con quelli tabulati per alluminio e rame (distanza massima di $7 \sigma$). Questo potrebbe essere avvenuto a causa della trasmissione di calore nell'aria e per l'irraggiamento della sbarra, effetti non tenuti in considerazione nel nostro semplice modello. Inoltre è possibile che una parte del calore prodotto per effetto Joule dalle resistenze non sia stato assorbito dalle sbarre di metallo, bensì dai cavi dell'alimentatore (anch'essi fatti in rame) e dall'aria circostante. Questa teoria è supportata dal fatto che il valore misurato si discosti da quello tabulato per un fattore di approssimativamente 1.17 sia nel caso del rame che in quello dell'alluminio. Un altro fatto rilevante è il grande errore nella misura delle temperature vicino all'estremo freddo della sbarra con 20 fori. Poiché l'errore fra serie di misure è molto maggiore rispetto all'errore all'interno di una singola serie di misure e poiché l'unica differenza fra le serie di misure è il tempo a cui sono state misurate ipotizziamo che la colpa sia da imputare ad una variabile ambientale dipendente dal tempo. La nostra ipotesi è che questa sia la temperatura dell'acqua nelle tubature e la temperatura dell'aria che sono cambiate nel corso della mattinata di misurazioni.
+
+\section{Esperienza stima costante decadimento cambio temperatura termistore}
+
+\subsection{Scopo dell'esperienza}
+\label{sec:cenni_olio}
+Lo scopo dell'esperienza è studiare la curva di raffreddamento/riscaldamento di un termistore a contatto con un serbatoio termico a temperatura costante riutilizzando il materiale della parte \ref{sec:part1}.
+
+\subsection{Cenni Teorici}
+Quando un corpo a temperatura $T_0$ viene immerso in un altro (il bagno termico) a temperatura diversa $T_f$, lo scambio di calore avviene attraverso la superficie di contatto ed è regolato dalla legge di Newton del raffreddamento, che discende dalla legge di Fourier applicata allo strato limite che circonda il corpo:
+
+\begin{equation}
+\label{eq:newton}
+    \dot{Q} = h A \,(T - T_f)
+\end{equation}
+
+dove $\dot{Q}$ è la potenza termica ceduta dal corpo all'ambiente, $h$ è il coefficiente di scambio termico, $A$ è l'area della superficie di contatto e $T$ è la temperatura del corpo. Supponiamo che il corpo (nel nostro caso il termistore) sia sufficientemente piccolo e conduca abbastanza bene il calore da poter essere considerato a temperatura uniforme in ogni istante. Supponiamo inoltre che il bagno abbia una capacità termica molto maggiore di quella del corpo, in modo che $T_f$ resti costante durante la misura.
+
+Il bilancio energetico per il corpo, di massa $m$ e calore specifico $c$, impone che la variazione della sua energia interna sia pari al calore scambiato:
+
+\begin{equation}
+\label{eq:bilancio}
+    m c \frac{dT}{dt} = - h A \,(T - T_f)
+\end{equation}
+
+Definendo la costante di decadimento
+\begin{equation}
+\label{eq:alpha}
+    \alpha = \frac{hA}{mc}
+\end{equation}
+e osservando che $\frac{dT_f}{dt} = 0$, la (\ref{eq:bilancio}) diventa un'ODE a variabili separabili per la differenza $\Delta(t) = T(t) - T_f$:
+
+\begin{equation}
+\label{eq:ode}
+    \frac{d\Delta}{dt} = -\alpha \Delta
+\end{equation}
+
+Basta integrare per trovare che:
+
+\begin{equation}
+\label{eq:sol}
+    \Delta(t) = \Delta(0)\, e^{-\alpha t}
+\end{equation}
+
+Ponendo $T_\Delta = \Delta(0) = T_0 - T_f$ e tornando alla temperatura si ottiene:
+
+\begin{equation}
+\label{eq:final_T}
+    T(t;\alpha, T_f, T_\Delta) = T_\Delta e^{-\alpha t} + T_f
+\end{equation}
+
+che è proprio la (6). La temperatura del corpo si avvicina dunque a quella del bagno in modo esponenziale, con tempo caratteristico $\tau = 1/\alpha$: dopo un tempo $\tau$ la differenza di temperatura iniziale si è ridotta di un fattore $e$, mentre per $t \to \infty$ si ha $T \to T_f$, cioè l'equilibrio termico. Dalla (\ref{eq:alpha}) si vede che la costante di decadimento è tanto più grande (e quindi l'equilibrio tanto più rapido) quanto maggiore è la superficie di scambio e quanto minore è la capacità termica $mc$ del corpo.
+
+\paragraph{Raffreddamento e riscaldamento.} Nella derivazione non è mai stato usato il segno di $T_0 - T_f$, quindi la (\ref{eq:final_T}) descrive allo stesso modo entrambi i casi:
+\begin{itemize}
+    \item se $T_0 > T_f$ (raffreddamento) si ha $T_\Delta > 0$ e $T(t)$ decresce monotonamente verso $T_f$ dall'alto;
+    \item se $T_0 < T_f$ (riscaldamento) si ha $T_\Delta < 0$ e $T(t)$ cresce monotonamente verso $T_f$ dal basso.
+\end{itemize}
+In entrambi i casi $\alpha$ dipende solo da $h$, $A$, $m$ e $c$, quindi, a parità di condizioni di scambio, il fit dovrebbe restituire lo stesso valore di $\alpha$; cambia soltanto il segno del parametro $T_\Delta$.
+
+\subsection{Materiali e Strumenti di misura}
+Abbiamo a disposizione tutti i materiali della sezione \ref{sec:mat_sez_1}, assemblati nello stesso modo.
+\subsection{Misure Dirette}
+Per effettuare le misure abbiamo immerso il termistore nel foro più freddo della sbarra di alluminio e abbiamo avviato la misurazione con il software ``temp\_monitor''. Dopo che la temperatura si è stabilizzata abbiamo rapidamente spostato il termistore nel foro più caldo. Abbiamo nuovamente aspettato che la temperatura si stabilizzasse e abbiamo spostato rapidamente il termistore nel foro più freddo. L'intero processo è stato ripetuto in modo da ottenere 14 misure per il raffreddamento e 9 per il riscaldamento. I dati in csv, ripuliti dallo script \verb|wrangle_exponential.py| sono disponibili a \href{https://github.com/ravasioluca/unipi_conducibilit-/tree/main/wrangled_data/esponenziali}{questo link}.
+
+\subsection{Analisi Dati}
+Per analizzare i dati abbiamo usato \href{https://github.com/ravasioluca/unipi_conducibilit-/blob/main/analisi_dati_esponenziale.ipynb}{questo script jupyter}. Innanzitutto abbiamo provato a fare un fit esponenziale come quello proposto dalla scheda di laboratorio:
+
+\begin{equation}
+    T(t, \alpha, T_f, T_\Delta) = T_\Delta e^{- \alpha t} + T_f
+\end{equation}
+
+Per farlo abbiamo usato \verb|scipy.optimize.curve_fit|. Abbiamo assunto come errore sul valore misurato della temperatura quello ricavato nella sezione \ref{sec:ard_ris}. L'errore sull'istante di tempo associato ad una misura effettuato dal software ``plasduino'' può essere ritenuto trascurabile. Questo perché analizzando il codice sorgente ci siamo resi conto che non compie medie su un tempo di $\SI{0.5}{s}$, ma riporta valori istantanei a frequenza $\SI{2}{Hz}$. Questo, unito al fatto che il microcontrollore Atmega328P ha una frequenza di clock di $\SI{16}{MHz}$ giustifica l'assunzione sulla trascurabilità dell'errore sull'istante temporale in cui viene compiuta una misura. Abbiamo effettuato il test del $\tilde\chi^2$ sui fit esponenziali che abbiamo ricavato, ottenendo una media di $152$ e un $\tilde \chi^2$ minimo di 26. Ciò significa che questo modello teorico è in disaccordo con i dati sperimentali. Ciò si nota anche qualitativamente osservando i grafici dei fit per le prime 4 run, visualizzato in (figura \ref{fig:graph_1exp}). I grafici delle altre 19 run in formato .pdf sono disponibili nel \href{https://github.com/ravasioluca/unipi_conducibilit-/}{repository GitHub}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{esponenziali.pdf}
+    \caption{Fit dei grafici esponenziali}
+    \label{fig:graph_1exp}
+\end{figure}
+
+In particolare da un'ispezione visiva sembra che ci sia una componente a decadimento veloce e una componente a decadimento lento. Questo ci ha portato ad ipotizzare che la capacità termica dell'olio presente nel foro sia dello stesso ordine di grandezza della capacità termica del termistore. Pertanto, quando viene inserito il termistore se questo scambia calore principalmente con l'olio, la temperatura dell'olio non rimane costante a causa della piccola massa termica. Questo viola le considerazioni fatte in \ref{sec:cenni_olio}, pertanto la legge esponenziale trovata non risulta applicabile. 
+
+Non conosciamo la legge che governa la temperatura in un setup come questo, tuttavia, muovendoci in analogia rispetto all'equazione \ref{eq:final_T} abbiamo trovato la seguente:
+
+\begin{equation}
+    T(t, \alpha, \beta, T_f, T_{\Delta_1}, T_{\Delta_2}) = T_{\Delta_1}e^{- \alpha t} + T_{\Delta_2}e^{- \beta t} + T_f
+\end{equation}
+
+Da cui, imponendo le condizioni iniziali che $T_{\Delta_1} + T_{\Delta_2} = T_\Delta$:
+
+\begin{equation}
+\label{eq:alternative_model}
+    T(t, \alpha, \beta, T_f, T_{\Delta}, w) = w T_{\Delta}e^{- \alpha t} + (1 - w) \, T_{\Delta}e^{- \beta t} + T_f
+\end{equation}
+
+Questa formula ha due parametri liberi in più rispetto alla formula (\ref{eq:final_T}), ma riesce ad approssimare molto meglio i dati. Nei 23 run la media di $\tilde \chi^2$ è approssimativamente $0.92$, con un valore di $\tilde \chi^2$ massimo di $2.3$ e un minimo di $0.3$. Questi valori vicini all'unità indicano che questo modello matematico approssima molto bene i dati, come si nota in (figura \ref{fig:placeholder} \footnote{Il grafico con tutti i run è presente sul repository github}), pertanto potrebbe corrispondere ad un modello fisico potenzialmente corretto.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{alternativa.pdf}
+    \caption{Fit per alcuni run con il alternativo biesponenziale}
+    \label{fig:placeholder}
+\end{figure}
+
+Usando la \ref{eq:alternative_model} però i valori di $\alpha$, $\beta$ e $w$ trovati da \verb|scipy.curve_fit| non risultano tra loro compatibili tra i vari run: questo può essere ricondotto a quantità di olio presenti nei fori leggermente diverse (a causa di piccoli sversamenti accidentali avvenuti durante l'esperienza) o a contatti con il metallo leggermente diversi. Tuttavia la variabilità dei parametri $\alpha$, $\beta$, $w$ risulta trascurabile rispetto ai parametri stessi, in particolare:
+
+$$
+\alpha = \SI{0.74(13)}{s^{-1}} \qquad \beta = \SI{0.12(3)}{s^-1} \qquad w = \SI{0.47(6)}{}
+$$
+
+Pertanto il modello rimane fisicamente plausibile.
+
+\subsection{Conclusioni}
+Il modello del raffreddamento/riscaldamento esponenziale non è compatibile con i dati ottenuti, probabilmente perchè la temperatura dell'olio presente nel foro varia leggermente durante l'esperimento. Abbiamo trovato un modello matematico compatibile con i dati ottenuti ma non una sua giustificazione tramite la teoria.
+
+\appendix
+\section{Risoluzione e incertezza misure di temperatura}
+\label{sec:ard_ris}
+
+Arduino legge il segnale del termistore utilizzando un circuito esterno e un ADC interno che distingue tra 1023 livelli di tensione e poi converte internamente questo valore in una stima della temperatura tramite una formula a noi non nota. Il miglior modo per stimare la risoluzione è dunque cercare il "passo massimo" tra due valori consecutivi. Nel nostro caso abbiamo rilevato che questo è $\SI{0.13}{\celsius}$. Tuttavia l'incertezza associata a queste misure non è $\SI{0.13}{\celsius}/ \sqrt{12}$ come ci si potrebbe aspettare, perchè internamente Arduino supporta solo floor divisions. Pertanto è più prudente stimare l'incertezza come $\sigma_\text{ris} = \SI{0.13}{\celsius}/ \sqrt{3}$. Questo valore è stato confermato sperimentalmente: abbiamo provato ad inserire contemporaneamente i due termistori nello stesso foro e abbiamo ottenuto una deviazione standard tra i valori misurati dai due termistori di $\SI{0.08}{\degreeCelsius}$.
+
+\end{document}

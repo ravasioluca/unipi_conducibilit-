@@ -1,0 +1,47 @@
+\usepackage{graphicx} % Required for inserting images
+\usepackage[italian]{babel}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{siunitx}
+\sisetup{bracket-numbers = false}
+\usepackage{tabularx}
+\usepackage{xfrac}
+\usepackage{hyperref}
+\usepackage{minted}
+\usepackage{csquotes}
+\usepackage[backend=bibtex]{biblatex}
+\usepackage{xcolor}
+\sisetup{
+  separate-uncertainty = true,
+  bracket-ambiguous-numbers = false % evita le parentesi attorno al numero con incertezza/esponente
+}
+
+\addbibresource{references.bib}
+\setlength\bibnamesep{1.0\baselineskip}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\definecolor{codebg}{HTML}{F7F7F7}
+
+\setminted{
+  fontsize=\small,          % or \footnotesize if still too wide
+  breaklines=true,          % wrap long lines
+  breakautoindent=true,
+  autogobble=true,          % strip common leading whitespace
+  tabsize=4,
+  linenos=true,
+  numbersep=8pt,
+  frame=lines,              % or leftline, single
+  framesep=2mm,
+  bgcolor=codebg,
+  style=friendly            % see styles below
+}
+\newcommand{\TODO}[1]{%
+  \PackageWarning{todo}{TODO: #1}%
+  \textbf{\textcolor{red}{[TODO: #1]}}%
+}
