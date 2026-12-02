@@ -19,13 +19,12 @@ def maximize_plot_window(fig=None):
         manager.window.showMaximized()
     elif "tk" in backend:
         try:
-            manager.window.state("zoomed")  # Windows / macOS
+            manager.window.state("zoomed")
         except Exception:
-            manager.window.attributes("-zoomed", True)  # X11 / Linux
+            manager.window.attributes("-zoomed", True)
     elif "wx" in backend:
         manager.frame.Maximize(True)
     else:
-        # Fallback if a custom manager exposes full_screen_toggle or resize
         if hasattr(manager, "window") and hasattr(manager.window, "showMaximized"):
             manager.window.showMaximized()
 
